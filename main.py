@@ -8,7 +8,7 @@
 
 import csv
 import config
-
+from datetime import datetime, timedelta
 
 def 읽기(경로):
     """CSV 파일을 읽어 사전 목록으로 돌려준다."""
@@ -41,8 +41,18 @@ def 정제(행들, 설정):
 
         # 수치가 숫자가 아닌 경우
         try:
-            값 = int(원값)
+            if 설정["이름"] == "수면기록" and "~" in 원값:
+                시작값, 종료값 = 원값.split("~")
+                시작 = datetime.strptime(시작값.strip(), "%H:%M")
+                종료 = datetime.strptime(종료값.strip(), "%H:%M")
+                if 종료 < 시작:
+                    종료 += timedelta(days=1)
+                값 = (종료 - 시작).total_seconds() / 3600
+            else:
+                값 = int(원값)
         except ValueError:
+            버림["숫자가 아님"] += 1
+            continue
             버림["숫자가 아님"] += 1
             continue
 
